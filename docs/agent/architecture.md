@@ -15,7 +15,7 @@ Two independent subsystems composing through a shared `BlogStorage` interface:
 ```
 ┌──────────────────────────────────────────────┐
 │  Blog MCP Server (Express + JSON-RPC 2.0)   │
-│  Port 8888                                   │
+│  dev:blog 8888 · run-local-server 8081       │
 └──────────────────────┬──────────────────────┘
                         │ BlogStorage interface
                         ▼

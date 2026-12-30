@@ -21,9 +21,14 @@ npm test -- --reporter=verbose
 ```
 
 ### Layer 3: MCP/HTTP API Tests (Real Local Server)
+
+Use an isolated test environment. Supply the same temporary test-only `AUTH_API_KEY` through the process environment in both terminals before capture. Disable shell tracing and keep the key out of recordings, logs and command arguments. Use a fresh run directory because memory storage does not isolate the registry.
+
 ```bash
 # Terminal 1, at the candidate revision, with local in-memory storage
-PORT=8888 STORAGE_TYPE=memory npm run dev:blog
+: "${AUTH_API_KEY:?missing test key}" "${OUTPUT_ROOT:?missing run directory}"
+mkdir -m 700 "$OUTPUT_ROOT/registry" &&
+  DATA_DIR="$OUTPUT_ROOT/registry" AUTO_SCAN_ENABLED=false PORT=8888 STORAGE_TYPE=memory npm run dev:blog
 ```
 
 Wait for **this launch** to print `Blog MCP server running on port 8888` from
@@ -32,10 +37,11 @@ if the watcher stays alive. Never use responses from a pre-existing listener.
 Keep the server in the foreground during capture and stop it with Ctrl-C afterward.
 
 ```bash
-# Terminal 2, with local API authentication unset on the server
+# Terminal 2. Pipe the same header into every MCP call, including create and list.
 set -eo pipefail
 curl -fsS http://localhost:8888/health | jq -e 'select(.status == "ok")'
-curl -fsS http://localhost:8888/mcp \
+printf 'x-api-key: %s\n' "${AUTH_API_KEY:?missing test key}" |
+  curl -fsS -H @- http://localhost:8888/mcp \
   -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"health_check","params":{}}' |
   jq -e 'select(.result.isError == false and (.result.content[0].text | fromjson | .status == "healthy"))'

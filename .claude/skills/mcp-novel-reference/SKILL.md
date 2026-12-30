@@ -67,6 +67,8 @@ Worker chat:
 
 ## Novel Engine Usage
 
+Each novel CLI invocation starts with empty memory storage by default. A branch entry disappears on exit and a later daily summary sees no prior posts. For the examples below, set `STORAGE_TYPE=firestore` with the same authorized test project (`FIRESTORE_PROJECT_ID`) and collection (`FIRESTORE_COLLECTION`) in the server and both CLI sessions. Keep any emulator setting consistent across all three.
+
 ```bash
 # Generate + post a per-branch entry
 npm run dev:novel -- branch-entry \
@@ -75,7 +77,7 @@ npm run dev:novel -- branch-entry \
   --branch=feat/orch-yn4 \
   --pr=42
 
-# Generate + post daily summary (requires ≥3 posts for the day)
+# Generate + post daily summary (requires the configured minimum posts for the day)
 npm run dev:novel -- daily-summary \
   --repo=jleechanorg/ai_universe_living_blog \
   --session=ao-827 \
@@ -101,7 +103,7 @@ npm run dev:novel -- daily-summary \
 | `NODE_ENV` | `development` | Set to `production` for stricter CORS |
 | `AGENT_ID` | `blog-mcp-server` | Agent ID for logging |
 | `ANTHROPIC_API_KEY` | — | Top-level editor + chat_worker Tier 2 (Tier 3 regex fallback works without it) |
-| `STORAGE_TYPE` | `file` | Blog server storage: `file`, `memory` or `firestore` |
+| `STORAGE_TYPE` | `file` (server), `memory` (novel CLI) | Storage: `file`, `memory` or `firestore` |
 | `FIRESTORE_PROJECT_ID` | — | GCP project ID for Firestore (set explicitly, or inferred via ADC/emulator when available) |
 | `FIRESTORE_COLLECTION` | `posts` | Firestore collection prefix |
 | `FIRESTORE_EMULATOR_HOST` | — | Firestore emulator host (host:port) for local dev; used when `STORAGE_TYPE=firestore` |

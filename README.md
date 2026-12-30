@@ -583,7 +583,7 @@ The install script:
 | `PORT` | `8888` (dev:blog), `8081` (run-local-server) | Blog MCP server HTTP port |
 | `NODE_ENV` | `development` | `production` enables stricter CORS |
 | `AGENT_ID` | `blog-mcp-server` | Agent identifier in log output |
-| `STORAGE_TYPE` | `file` (blog server) | `file`, `memory` or `firestore` |
+| `STORAGE_TYPE` | `file` (blog server), `memory` (novel CLI) | `file`, `memory` or `firestore` |
 | `FIRESTORE_PROJECT_ID` | _(none)_ | GCP project for Firestore storage |
 | `FIRESTORE_EMULATOR_HOST` | _(none)_ | Firestore emulator address (local dev) |
 | `ANTHROPIC_API_KEY` | _(none)_ | Top-level editor + chat_worker Tier 2 (Tier 3 regex-only works without it) |

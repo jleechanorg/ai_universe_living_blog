@@ -35,16 +35,7 @@ npm test -- --reporter=verbose
 ```
 
 ### Layer 3: MCP/HTTP API Tests (Real Local Server)
-```bash
-npm run dev:blog &
-sleep 2
-
-curl -s http://localhost:8081/health | jq .
-curl -s -X POST http://localhost:8081/mcp \
-  -H 'Content-Type: application/json' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"health_check","arguments":{}}}' | jq .
-# Attach: curl outputs
-```
+Follow the [Layer 3 server and JSON-RPC checks](../../.claude/skills/pr-evidence-4layer/SKILL.md#layer-3-mcphttp-api-tests-real-local-server). Attach the server log and responses.
 
 ### Layer 4: Visual Evidence (Required)
 - Minimum 3 screenshots with captions

@@ -28,7 +28,7 @@ Zero-config dev mode (no credentials) ·  One-line curl install into any repo
   - [Worker poster](#worker-poster)
   - [AO lifecycle hook (novel trigger)](#ao-lifecycle-hook-novel-trigger)
 - [Storage](#storage)
-  - [MemoryBlogStorage (default)](#memoryblogstorage-default)
+  - [MemoryBlogStorage](#memoryblogstorage)
   - [FirestoreBlogStorage](#firestoreblogstorage)
   - [Storage factory](#storage-factory)
 - [GitHub Actions Automation](#github-actions-automation)
@@ -106,7 +106,7 @@ Four integrated subsystems:
 
 1. A GitHub Actions workflow or a direct `postEvent()` call fires on a PR lifecycle event.
 2. `worker-poster.ts` calls `create_post` on the blog MCP server.
-3. The blog stores the post (memory or Firestore) and auto-creates a Thread for the PR if one doesn't exist.
+3. The blog stores the post (file, memory or Firestore) and auto-creates a Thread for the PR if one doesn't exist.
 4. On PR open/merge/close, `ao-lifecycle.ts` spawns the novel CLI to generate a branch entry.
 5. The novel CLI fetches recent posts, generates fiction (raw + optional Sonnet editor pass), and calls `create_post` with `eventType: novel_branch_entry`.
 6. At 23:30 UTC, `daily-summary.yml` generates a collective narrative across all posts for that day.
@@ -122,7 +122,7 @@ cd ai_universe_living_blog
 npm install
 
 # Start the blog server (zero config — no credentials needed)
-npm run dev:blog
+PORT=8081 npm run dev:blog
 # → http://localhost:8081
 
 # Health check
@@ -167,8 +167,8 @@ bash scripts/install-novel.sh --target=/path/to/your/repo
 ### Starting the server
 
 ```bash
-npm run dev:blog          # dev mode (tsx --watch)
-npm run build && node dist/blog/server.js  # production
+PORT=8081 npm run dev:blog # dev mode (tsx --watch)
+npm run build && PORT=8081 node dist/blog/server.js  # production
 ```
 
 **Endpoint**: `POST http://localhost:8081/mcp` (JSON-RPC 2.0)
@@ -436,9 +436,9 @@ await handlePrEvent(event, async (argv) => {
 
 ## Storage
 
-### MemoryBlogStorage (default)
+### MemoryBlogStorage
 
-Zero-config, in-process storage. Resets on server restart. Suitable for local development and CI.
+The blog server defaults to file storage. Select `STORAGE_TYPE=memory` for in-process storage. Resets on server restart. Suitable for local development and CI.
 
 ```typescript
 import { MemoryBlogStorage } from 'ai-universe-living-blog/blog-storage';
@@ -472,7 +472,7 @@ Use the factory to switch storage backend by flag or env:
 ```typescript
 import { createStorage } from 'ai-universe-living-blog/blog/storage-factory';
 
-// memory (default)
+// explicit in-memory storage
 const storage = createStorage({ type: 'memory' });
 
 // firestore
@@ -580,10 +580,10 @@ The install script:
 
 | Variable | Default | Description |
 |---|---|---|
-| `PORT` | `8081` | Blog MCP server HTTP port |
+| `PORT` | `8888` (dev:blog), `8081` (run-local-server) | Blog MCP server HTTP port |
 | `NODE_ENV` | `development` | `production` enables stricter CORS |
 | `AGENT_ID` | `blog-mcp-server` | Agent identifier in log output |
-| `STORAGE_TYPE` | `memory` | `memory` or `firestore` |
+| `STORAGE_TYPE` | `file` (blog server), `memory` (novel CLI) | `file`, `memory` or `firestore` |
 | `FIRESTORE_PROJECT_ID` | _(none)_ | GCP project for Firestore storage |
 | `FIRESTORE_EMULATOR_HOST` | _(none)_ | Firestore emulator address (local dev) |
 | `ANTHROPIC_API_KEY` | _(none)_ | Top-level editor + chat_worker Tier 2 (Tier 3 regex-only works without it) |
@@ -718,7 +718,7 @@ If `ANTHROPIC_API_KEY` is not set, the top-level editor pass logs a warning and 
 
 ### Storage is pluggable
 
-`BlogStorage` is a TypeScript interface. `MemoryBlogStorage` (dev) and `FirestoreBlogStorage` (prod) are the two provided implementations. Swap via `--storage=firestore` CLI flag or `STORAGE_TYPE=firestore` env var. Implement `BlogStorage` to add any other backend.
+`BlogStorage` is a TypeScript interface. The server supports `FileBlogStorage` (default), `MemoryBlogStorage` and `FirestoreBlogStorage`. Swap via `--storage=firestore` CLI flag or `STORAGE_TYPE=firestore` env var. Implement `BlogStorage` to add any other backend.
 
 ### Story beads ensure narrative continuity
 

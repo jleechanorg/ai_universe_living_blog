@@ -15,7 +15,7 @@ Two independent subsystems composing through a shared `BlogStorage` interface:
 ```
 ┌──────────────────────────────────────────────┐
 │  Blog MCP Server (Express + JSON-RPC 2.0)   │
-│  Port 8081                                   │
+│  dev:blog 8888 · run-local-server 8081       │
 └──────────────────────┬──────────────────────┘
                         │ BlogStorage interface
                         ▼
@@ -82,7 +82,7 @@ interface BlogStorage {
 | Decision | Rationale |
 |----------|-----------|
 | HTTP transport for MCP (not stdio) | Easier to test, debug, deploy; Cloud Run compatible |
-| In-memory storage by default | Zero-config dev; no Firebase credentials needed |
+| File storage by default | Zero-config dev; no Firebase credentials needed |
 | Editor pass is graceful | Branch entries still post if API key missing; daily summaries warn but continue |
 | 3-post minimum for daily summary | Ensures enough material for a collective narrative |
 | Cursor-based pagination | Stable under concurrent writes; avoids offset performance issues |

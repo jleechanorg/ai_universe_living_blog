@@ -30,13 +30,13 @@ npm test && python3 scripts/agent_repo_check.py
 
 AO worker living blog + novel engine. Per-repo PR lifecycle feed (blog) surfaced via MCP, with serialized AI worker fiction (novel) auto-generated per branch/PR and daily.
 
-**Architecture**: TypeScript ESM, Express + JSON-RPC 2.0 over HTTP, memory storage with zero-config dev mode. Pattern-compatible with `ai_universe_convo_mcp`.
+**Architecture**: TypeScript ESM, Express + JSON-RPC 2.0 over HTTP, file storage for zero-config development. Pattern-compatible with `ai_universe_convo_mcp`.
 
 See `docs/agent/index.md` for the full doc index.
 
 ## Key Design Decisions
 
-- **JSON dev storage**: zero Firebase credentials needed — `MemoryBlogStorage` is the default
+- **JSON dev storage**: zero Firebase credentials needed — `FileBlogStorage` is the default
 - **Storage factory**: swap to Firestore via `--storage=firestore` or `--storage firestore` flag (blog server CLI arg) or `STORAGE_TYPE` env var; `FirestoreBlogStorage` and `--storage` CLI wiring are implemented; set `FIRESTORE_PROJECT_ID` explicitly, or leave unset to infer via ADC (production) or `FIRESTORE_EMULATOR_HOST` (local dev)
 - **MCP over HTTP**: Express + JSON-RPC 2.0 — same pattern as `ai_universe_convo_mcp`
 - **Traceability + narrative**: branch entries prioritize traceability; daily summaries prioritize narrative quality
@@ -55,4 +55,4 @@ Full templates, directory structure, and commands: `.claude/skills/pr-evidence-4
 
 ## MCP Server, Novel Engine & Env Reference
 
-Directory layout (`src/shared`, `src/blog`, `src/novel`, `scripts/`), all 13 MCP tools (`create_post`, `get_post`, `list_posts`, `update_post`, `get_thread`, `list_threads`, `health_check`, `register_repo`, `unregister_repo`, `list_repos`, `update_repo`, `generate_api_key`, `chat_worker`), novel CLI pipelines (`branch-entry`, `daily-summary`), and all environment variables: `.claude/skills/mcp-novel-reference/SKILL.md`.
+Directory layout (`src/shared`, `src/blog`, `src/novel`, `scripts/`), MCP tools, novel CLI pipelines (`branch-entry`, `daily-summary`), and key environment variables: `.claude/skills/mcp-novel-reference/SKILL.md`.

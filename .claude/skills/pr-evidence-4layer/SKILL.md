@@ -22,26 +22,31 @@ npm test -- --reporter=verbose
 
 ### Layer 3: MCP/HTTP API Tests (Real Local Server)
 ```bash
-# Start the server
-npm run dev:blog &
-sleep 2
+# Terminal 1, at the candidate revision, with local in-memory storage
+PORT=8888 STORAGE_TYPE=memory npm run dev:blog
+```
 
-# Health check
-curl -s http://localhost:8888/health | jq .
+Wait for **this launch** to print `Blog MCP server running on port 8888` from
+the successful listen callback. Stop on a bind failure, exit or restart, even
+if the watcher stays alive. Never use responses from a pre-existing listener.
+Keep the server in the foreground during capture and stop it with Ctrl-C afterward.
 
-# Exercise each MCP tool via JSON-RPC
-curl -s -X POST http://localhost:8888/mcp \
+```bash
+# Terminal 2, with local API authentication unset on the server
+set -eo pipefail
+curl -fsS http://localhost:8888/health | jq -e 'select(.status == "ok")'
+curl -fsS http://localhost:8888/mcp \
   -H 'Content-Type: application/json' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"health_check","arguments":{}}}' | jq .
-
-# Attach: curl outputs showing tool responses, server logs
+  -d '{"jsonrpc":"2.0","id":1,"method":"health_check","params":{}}' |
+  jq -e 'select(.result.isError == false and (.result.content[0].text | fromjson | .status == "healthy"))'
+# Attach server logs and responses, including create_post and list_posts below.
 ```
 
 ### Layer 4: Visual Evidence (Screenshots + Video) — REQUIRED
 **This layer is mandatory for every PR.** Must include:
 
 1. **Screenshots with captions** (minimum 3):
-   - Server startup log (caption: "Server started on port 8081")
+   - Server startup log (caption: "Server started on port 8888")
    - Health endpoint response in terminal (caption: "Health check returns OK")
    - At least one MCP tool call response (caption: "create_post tool call succeeds")
 

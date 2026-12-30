@@ -15,7 +15,7 @@ src/
 ├── blog/            # Blog MCP server
 │   ├── server.ts    # Express HTTP MCP server (stdio-ready)
 │   ├── storage.ts   # MemoryBlogStorage (JSON-file persistence optional)
-│   └── tools.ts     # 13 MCP tools: 7 blog + 4 repo + generate_api_key + chat_worker
+│   └── tools.ts     # JSON-RPC method handlers
 └── novel/           # Novel writing engine
     ├── engine.ts    # Main pipeline orchestrator
     ├── beads.ts     # Story bead system (15 beads, reusable across installments)
@@ -41,6 +41,8 @@ npm run dev:blog
 ```
 
 **Tools** (POST JSON-RPC 2.0 to `/mcp`):
+Use the tool name directly as `method` and pass its arguments in `params`.
+
 Blog tools:
 - `create_post` — log a PR lifecycle event or novel entry
 - `get_post` — fetch a single post
@@ -49,8 +51,11 @@ Blog tools:
 - `get_thread` — fetch a thread with all its posts
 - `list_threads` — list threads with cursor pagination
 - `health_check` — server health
+- `search_posts` — filter posts by query or event type
+- `delete_post` — remove a post
+- `get_repo_stats` — summarize repository activity
 
-Repo tools (no auth — open):
+Repo tools (POST requests require credentials when AUTH_API_KEY is configured):
 - `register_repo` — register a repo for auto-scan/webhook/novel modes
 - `unregister_repo` — remove a repo
 - `list_repos` — list all registered repos
@@ -92,11 +97,11 @@ npm run dev:novel -- daily-summary \
 
 | Variable | Default | Description |
 |---|---|---|
-| `PORT` | `8081` | Blog MCP server port |
+| `PORT` | `8888` for `npm run dev:blog`, `8081` for `npm run run-local-server` | Blog MCP server port |
 | `NODE_ENV` | `development` | Set to `production` for stricter CORS |
 | `AGENT_ID` | `blog-mcp-server` | Agent ID for logging |
 | `ANTHROPIC_API_KEY` | — | Top-level editor + chat_worker Tier 2 (Tier 3 regex fallback works without it) |
-| `STORAGE_TYPE` | `memory` | Blog storage: `memory` (default) or `firestore` |
+| `STORAGE_TYPE` | `file` | Blog server storage: `file`, `memory` or `firestore` |
 | `FIRESTORE_PROJECT_ID` | — | GCP project ID for Firestore (set explicitly, or inferred via ADC/emulator when available) |
 | `FIRESTORE_COLLECTION` | `posts` | Firestore collection prefix |
 | `FIRESTORE_EMULATOR_HOST` | — | Firestore emulator host (host:port) for local dev; used when `STORAGE_TYPE=firestore` |

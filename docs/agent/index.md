@@ -28,7 +28,7 @@ The index doc itself is `docs/agent/index.md` — it is not listed above.
 
 ## Project Entry Points
 
-- **Blog MCP server:** `npm run dev:blog` → `http://localhost:8081/mcp`
+- **Blog MCP server:** `npm run dev:blog` → `http://localhost:8888/mcp`
 - **Novel engine:** `npm run dev:novel -- branch-entry --repo=... --session=... --branch=... --pr=N`
 - **Tests:** `npm test` (Vitest)
 - **Lint:** `npm run lint` (if configured)
